@@ -2,36 +2,30 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fff9ed">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101112">
 <title>Hello, World! · urdianohelgren-sudo</title>
-<meta name="description" content="欢迎来到 urdianohelgren-sudo 的个人空间。四个 3D 小伙伴在等你，移动鼠标和它们打个招呼吧。">
 <link rel="icon" href="eyes.svg">
 <link rel="stylesheet" href="font.css">
-<link rel="stylesheet" href="site.css">
-<script defer src="app.js"></script>
+<link rel="stylesheet" href="site.css?v=portraits">
+<script defer src="app.js?v=portraits"></script>
 </head>
 <body>
-<header>
-<a class="name" href="./"><img src="eyes.svg" width="43" height="38" alt="">urdianohelgren-sudo</a>
-<div class="tools"><button id="theme" title="切换背景配色" aria-label="切换背景配色"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
-<a href="https://github.com/urdianohelgren-sudo" target="_blank" rel="noopener noreferrer">GitHub <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
-</header>
+<header><div><img src="eyes.svg" width="34" alt="">urdianohelgren-sudo</div>
+<nav><button id="theme" aria-label="切换明暗"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
+<a href="https://github.com/urdianohelgren-sudo" target="_blank" rel="noopener">GitHub ↗</a></nav></header>
 <main>
-<div class="title">
-<svg class="spark" viewBox="0 0 76 78" aria-hidden="true"><path fill="#ffc638" d="M26 4Q34 31 65 28Q37 40 44 73Q30 42 2 48Q31 34 26 4Z"/><path fill="#fb8349" d="M60 0Q61 12 74 13Q62 15 59 26Q58 15 47 13Q57 11 60 0Z"/></svg>
-<h1>Hello, World<span>!</span></h1>
-<svg class="burst" viewBox="0 0 60 60" aria-hidden="true"><path d="M9 26 15 6M23 33 44 14M30 47 54 44" stroke="#ff8055" stroke-width="7" stroke-linecap="round"/></svg>
+<section><h1>Hello, World<span>.</span></h1><p>你好，欢迎来到我的个人空间。</p></section>
+<div id="stage">
+<button class="portrait" aria-label="查看迪迦奥特曼原图"><canvas></canvas><small>01</small><strong>迪迦奥特曼<em>Ultraman Tiga</em></strong><b>↗</b></button>
+<button class="portrait" aria-label="查看哥斯拉原图"><canvas></canvas><small>02</small><strong>哥斯拉<em>Godzilla</em></strong><b>↗</b></button>
+<button class="portrait" aria-label="查看坚书直实原图"><canvas></canvas><small>03</small><strong>坚书直实<em>Naomi Katagaki</em></strong><b>↗</b></button>
+<button class="portrait" aria-label="查看利威尔原图"><canvas></canvas><small>04</small><strong>利威尔<em>Levi Ackerman</em></strong><b>↗</b></button>
 </div>
-<p class="info">你好，欢迎来到我的个人空间。</p>
-<div id="stage" aria-label="四个会跟随指针转头的三维角色">
-<canvas id="scene" aria-hidden="true"></canvas>
-<p id="loading">小伙伴们正在集合…</p>
-</div>
-<div class="action">
+<footer>
 <button id="hide" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M3 3 21 21"/></svg><span>不许偷看</span></button>
-<p id="hint" aria-live="polite">移动鼠标试试，再把它停在按钮上。</p>
-</div>
+<p id="hint" aria-live="polite"></p></footer>
 </main>
-</body>
-</html>
+<dialog><button aria-label="关闭">×</button><img alt=""></dialog>
+</body></html>
+
