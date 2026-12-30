@@ -8,10 +8,10 @@ export function rigLights(scene){
  const d=new T.DirectionalLight(color,strength);d.position.set(x,y,z)
  rig.add(d);return d
  }
- const key=sun(0xffead7,2.27,-65,71,62)
- const rim=sun(0xffbf77,5.33,-85,60,-82)
- const fill=sun(0xb4dafa,1.61,76,36,-48)
- const near=sun(0xfff3de,.25,0,6,90)
+ const key=sun(0xffeee1,2.14,-64,69,74)
+ const rim=sun(0xffbb6f,8.24,-93,55,-93)
+ const fill=sun(0xb7d4ee,1.77,76,36,-48)
+ const near=sun(0xfff2dd,.34,0,6,90)
  return {key,rim,fill,near,amb,rig}
 }
 export function renderer(opts={}){

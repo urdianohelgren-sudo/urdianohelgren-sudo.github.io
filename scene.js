@@ -1,5 +1,6 @@
 import {make} from './figure.js'
 import {T,PI,tau,sin,cos,min,max,abs,mix,clamp,smooth,hypot,rng} from './lib.js'
+import {surfaces} from './surface.js'
 import {shade} from './shade.js'
 import {software} from './software.js'
 import {renderer,rigLights} from './lighting.js'
@@ -16,7 +17,7 @@ for(let i=0;i<52;i++){
 if(touch) $('.instruction span').textContent='拖动旋转 · 双指缩放'
 $('#theme').onclick=e=>pressed(e.currentTarget,document.body.classList.toggle('light'))
 const model=make(),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,680)
-shade(model.root);scene.add(model.root)
+shade(model.root);surfaces(model.root);scene.add(model.root)
 const lights=rigLights(scene)
 const shadow=lights.key.shadow
 shadow.mapSize.set(1024,1024)
@@ -158,7 +159,7 @@ function present(t,blink){
  cam.left=-w/2;cam.right=w/2;cam.top=height/2;cam.bottom=-height/2
  cam.position.set(0,center+sin(el)*250,cos(el)*250);cam.lookAt(0,center,0)
  cam.updateProjectionMatrix()
- model.root.rotation.y=az
+ model.root.rotation.y=az-sin(az)*smooth(.58,1,cover)*(1-smooth(.26,.83,abs(sin(az))))*max(0,cos(az))
  model.pose(yaw,pitch,ease(cover),blink,reduce||cpu?0:sin(t*1.58),reduce||cpu?0:sin(t*1.02))
  if(gpu){shadow.intensity=.39*(1-smooth(.42,.93,zoom));gpu.render(scene,cam)}
  else cpu.draw()
@@ -198,3 +199,4 @@ window.addEventListener('resize',resize)
 window.addEventListener('blur',()=>{hover=false;tx=ty=0;dirty=true})
 if(window.ResizeObserver)new ResizeObserver(resize).observe(port)
 requestAnimationFrame(tick)
+

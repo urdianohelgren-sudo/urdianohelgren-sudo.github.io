@@ -5,7 +5,7 @@ const upper=26.8,lower=23.94
 function sleeves(arm,fore,s){
  const top=[[-28.6,.15,.18],[-27.89,3.7,3.81],[-25.2,4.32,4.54],[-22.13,4.61,4.73],[-18.77,4.97,5.18],[-12.98,5.27,5.54],[-7.08,5.43,5.72],[-2.14,5.37,5.76],[.54,5.01,5.62],[3.05,3.62,4.19],[4.82,.1,.2]]
  const fold=(x,y,z,a,k,w,d,cx,cz)=>{
- const r=(.21*sin(7*a+y*1.1)+.39*cos(3*a+y*1.65)+.23*sin(1.8*y-3*a))*smooth(.53,.17,k)*smooth(0,.065,k)
+ const r=(.08*sin(6*a+y*.73)+.19*cos(2*a+y*1.76)+.15*sin(1.73*y-2*a))*smooth(.48,.21,k)*smooth(.061,.18,k)
  return [x+sin(a)*r,y,z+cos(a)*r]
  }
  loft(arm,top,(u,v)=>tint(P.coat,.56+.34*sin(v*PI)+.065*sin(6*tau*u+4.8*v)),'leather',{u:36,v:43,shape:fold})
@@ -14,6 +14,7 @@ function sleeves(arm,fore,s){
  // Point of elbow and gusset keep the sleeves joined throughout flexion.
  sph(fore,[0,0,0],[4.39,4.18,4.48],0x71402d,'leather')
  loft(fore,[[-24.48,3.1,3.22],[-24.24,3.71,3.69],[-23.96,3.82,3.83],[-19.48,3.97,3.94],[-19.19,3.77,3.79]],0x573124,'leather',{u:36})
+ loft(fore,[[-24.96,2.51,2.28],[-24.72,3.15,2.99],[-24.14,3.29,3.21],[-23.78,2.91,2.83]],0xdfceb7,'silk',{u:30,v:9})
  for(let y of [-23.82,-19.73])seam(fore,u=>[3.9*sin(tau*u),y,3.9*cos(tau*u)],.088,P.trim,'leather',34)
  for(let j=0;j<2;j++){
  const a=group(fore,'Cuff_'+s+'_'+j,3.84*s,-22.7+j*1.84,0)
@@ -34,15 +35,15 @@ function sleeves(arm,fore,s){
 }
 // The dorsal surface of the hand faces +Z, the thumb is lateral.
 function handModel(wrist,s){
- const shapes=[[-3.69,2.31,1.94],[-.77,2.59,1.98],[.83,2.71,1.87],[2.23,3.21,1.75],[4.03,3.66,1.53],[6.47,3.77,1.37],[7.35,3.64,1.27],[7.96,2.72,.98],[8.21,1.17,.61],[8.26,.21,.21]]
+ const shapes=[[-3.69,2.31,1.94],[-.77,2.59,1.98],[.83,2.71,1.87],[2.23,3.21,1.75],[4.03,3.66,1.53],[6.47,3.77,1.37],[7.35,3.44,1.01],[7.96,2.51,.75],[8.21,1.17,.61],[8.26,.21,.21]]
  loft(wrist,shapes,(u,v)=>inter(0xbb7452,skin,.73+.18*cos(u*tau)+.14*sin(v*4.31)),'skin',{u:40,v:26,shape:(x,y,z,a,v,w,d)=>{
- const veins=.051*cos(x*3.58*(1+.23*cos(PI*v)))*gauss((y-5)/2.74)
- return [x-.31*s*smooth(5,8.3,y),y+.16*x*s*smooth(2,7,y),z+(z>0?veins:0)-.51*sq(x/w)]
+ const veins=.121*cos(x*3.58*(1+.23*cos(PI*v)))*gauss((y-5)/2.74)
+ return [x-.14*s*smooth(5,8.3,y),y+.16*x*s*smooth(2,7,y),z+(z>0?veins:0)-.51*sq(x/w)]
  }})
- sph(wrist,[s*2.48,3.38,-.79],[1.79,3.17,1.16],0xd79a73,'skin',[.04,0,-s*.41])
+ sph(wrist,[s*2.48,3.38,-.79],[1.63,3.23,1.24],0xd79a73,'skin',[.04,0,-s*.41])
  const joints=[]
  // finger centre, base, length, radius, spread
- const sizes=[[2.58,7.28,7.67,.93,.047],[.85,7.67,8.1,.95,.017],[-.91,7.28,7.53,.87,-.043],[-2.52,6.56,6.15,.737,-.122],[3.32,3.73,6.04,1.04,.51]]
+ const sizes=[[2.58,7.28,7.67,.93,.047],[.85,7.67,8.1,.95,.017],[-.91,7.28,7.53,.87,-.043],[-2.52,6.56,6.15,.737,-.056],[3.13,3.61,6.36,1.04,.51]]
  for(let n=0;n<5;n++){
  const [x,y,L,r,spread]=sizes[n],thumb=n===4
  let pivot=wrist
@@ -58,7 +59,7 @@ function handModel(wrist,s){
  }else rows.push([len+.41*R,R*.83,R*.74],[len+.82*R,R*.052,R*.055])
  loft(bone,rows,(u,v)=>inter(0xc07757,0xe6ad84,clamp(.74+.22*cos(u*tau)-.24*gauss((v-.19)/.14))),'skin',{u:14,v:11})
  if(last){
- sph(bone,[0,.62*len,.787*R],[R*.566,.319*len,.124*R],0xeeb499,'skin',[-.18,0,0],14)
+ sph(bone,[0,.62*len,.787*R],[R*.63,.323*len,.095*R],0xeab193,'skin',[-.18,0,0],14)
  }else{
  for(let t of [.84,.916]){
  line(bone,[[-R*.55,len*t,.68*R,.04],[0,len*t-.044,.882*R,.41],[R*.54,len*t,.68*R,.04]],.044,0xb77155,'matte',{steps:5,sides:4})
@@ -70,7 +71,7 @@ function handModel(wrist,s){
  fingers.forEach((b,j)=>{
  const curl=thumb?[.32,.36]:[.26+n*.045,.49+n*.058,.26+n*.021]
  b.rotation.order='ZXY'
- b.rotation.z=j?0:-s*(thumb?mix(spread,.27,k):spread*(1-.16*k))
+ b.rotation.z=j?0:-s*(thumb?mix(spread,.199,k):spread*(1-.16*k))
  b.rotation.x=-mix(curl[j],thumb?[.22,.19][j]:[.018,.139,.221][j],k)
  b.rotation.y=j?0:thumb?s*1.24:s*x*.063
  })
@@ -91,8 +92,8 @@ export function arms(parent){
  return (k,breath=0)=>{
  // Two-link arm solve. The wrist arcs past the broadest part of the chest.
  const shoulder=V(s*(18.17+.64*k),-20.66+1.74*k+breath,-.24+2*k)
- const [X,Y,Z]=path([[20.48,-70.14,4.94],[22.37,-61.01,21.4],[20.55,-44.2,33.25],[15.03,-25.7,32.01],[8.23,-12.21,21.12],[5.06,-6.24,12.13]],k)
- const target=V(s*X,Y,Z),dir=target.clone().sub(shoulder),d=dir.length()
+ const [X,Y,Z]=path([[20.48,-70.14,4.94],[22.37,-61.01,21.4],[20.55,-44.2,33.25],[15.03,-25.7,32.01],[8.23,-12.21,21.12],[4.68,-6.31,12.42]],k)
+ const target=V(s*X,Y-.22*s*k,Z+.096*s*k),dir=target.clone().sub(shoulder),d=dir.length()
  dir.normalize()
  const along=(upper*upper-lower*lower+d*d)/(2*d)
  const pole=V(s*mix(.63,.59,k),-1,-.89+.98*k)
@@ -102,7 +103,7 @@ export function arms(parent){
  upperArm.position.set(shoulder.x,shoulder.y+50,shoulder.z)
  upperArm.quaternion.copy(a)
  fore.quaternion.copy(a.clone().invert().multiply(b))
- const orientation=new T.Quaternion().setFromEuler(new T.Euler(mix(PI+.12,-.027,k),-s*mix(1.32,.086,k),s*mix(-.107,.157,k),'YXZ'))
+ const orientation=new T.Quaternion().setFromEuler(new T.Euler(mix(PI+.12,-.027,k),-s*mix(1.32,.16,k),s*mix(-.107,.07+s*.011,k),'YXZ'))
  wrist.quaternion.copy(b.clone().invert().multiply(orientation))
  curl(smooth(.15,.89,k))
  }

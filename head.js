@@ -2,33 +2,41 @@ import {T,V,C,PI,tau,cos,sin,sqrt,pow,abs,min,max,exp,atan2,hypot,clamp,mix,smoo
 
 // Height, half width, front depth (before muscle detail), occipital depth.
 export const sections=profile([
- [-9.55,.02,6.28,6.26],[-9.42,.91,6.86,5.12],[-9.07,1.67,7.17,4.03],
- [-8.30,2.73,7.4,2.45],[-7.3,3.87,7.43,.74],[-6.2,4.94,7.61,-1.36],
- [-5.15,5.57,7.71,-3.1],[-4.25,6.02,7.74,-5.7],[-3.3,6.35,7.76,-7.47],[-2.04,6.8,7.79,-8.85],
- [-1.1,7.02,7.85,-9.43],[.3,7.11,7.96,-9.99],[1.1,7.22,8.18,-10.21],[2.6,7.29,8.24,-10.28],
+ [-9.64,.035,6.08,6.05],[-9.51,.91,6.68,5.05],[-9.11,1.56,7.05,3.87],
+ [-8.30,2.57,7.28,2.2],[-7.3,3.68,7.49,.33],[-6.2,4.76,7.69,-1.75],
+ [-5.15,5.38,7.76,-3.28],[-4.25,5.78,7.79,-5.83],[-3.3,6.17,7.83,-7.54],[-2.04,6.65,7.88,-8.85],
+ [-1.1,6.92,7.94,-9.43],[.3,7.11,7.96,-9.99],[1.1,7.22,8.18,-10.21],[2.6,7.29,8.24,-10.28],
  [4.8,7.44,7.96,-10.04],[6.5,7.34,7.63,-9.54],[8.2,6.86,6.83,-8.61],
  [9.8,5.95,5.67,-7.06],[11.2,4.56,4.09,-5.11],[12.16,2.6,2.31,-3.04],[12.55,.02,-.45,-.48]
 ])
-export const equator=profile([[-9.55,6.27],[-9.07,5.43],[-8.3,4.49],[-7.3,3.39],[-6.2,2.26],[-5.15,1.43],[-4.25,.95],[-3.3,.62],[-2,.38],[.2,.13],[3,-.13],[8,-.71],[10,-.76],[12.55,-.46]])
-const ridge=profile([[-5.4,0,.85],[-4.79,.17,.8],[-4.52,.55,.91],[-4.23,1.56,.84],[-3.93,2.02,.78],[-3.55,1.98,.72],[-2.9,1.68,.66],[-1,1.08,.63],[.6,.5,.77],[1.9,0,.95]])
-const lipY=x=>-6.21+.045*gauss((abs(x)-.28)/.3)-.09*pow(x/2.06,2)-.037*gauss(x/.2)
+export const equator=profile([[-9.64,6.06],[-9.07,5.43],[-8.3,4.49],[-7.3,3.39],[-6.2,2.26],[-5.15,1.43],[-4.25,.95],[-3.3,.62],[-2,.38],[.2,.13],[3,-.13],[8,-.71],[10,-.76],[12.55,-.46]])
+const ridge=profile([[-5.12,0,.55],[-4.76,.17,.5],[-4.59,.56,.52],[-4.37,1.22,.59],[-4.13,1.73,.68],[-3.94,1.85,.71],[-3.65,1.79,.71],[-3.08,1.56,.675],[-1,1,.66],[.6,.42,.8],[2,0,.95]])
+const lipY=x=>-6.20+.054*gauss((abs(x)-.48)/.39)-.13*sq(x/2.03)-.039*gauss(x/.37)-.008*x
 function offset(X,y){
- const x=abs(X)
- let z=-.55*gauss((x-3.26)/2.03,(y-.05)/1.05) // orbit
- z+=.28*gauss((x-3.12)/2.44,(y-.82-.12*(x-2.9))/.5)
- z+=.25*gauss((x-4.2)/2.44,(y+1.86)/1.56)
- z-=.04*gauss((x-5.28)/1.9,(y+4.23)/1.86)
- if(y<2&&y>-5.4){
+ const x=hypot(X,.07)
+ // Concave infraorbital plane, glabella and raised cheekbone.
+ let z=-.54*gauss((x-3.27)/2.16,(y+.12)/1.16)
+ z+=.39*gauss((x-2.98)/2.32,(y-.89-.106*(x-2.95))/.58)
+ z+=.29*gauss((x-4.42)/2.24,(y+1.91)/1.47)
+ z+=.116*gauss((x-3.16)/1.65,(y+1.01)/.43)
+ z-=.145*gauss((x-4.75)/1.68,(y+4.31)/1.68)
+ z-=.078*gauss((x-.67)/.15,(y-1.17)/.69)
+ if(y<2&&y>-5.12){
  const [height,width]=ridge(y)
- z+=height*gauss(x/width)+.67*gauss((x-.9)/.46,(y+4.05)/.36)
- z-=.25*gauss((x-.71)/.25,(y+4.29)/.13)
+ const alar=y+4.11-.084*(x-.66)
+ z+=height*gauss(x/width)+.55*gauss((x-.878)/.383,alar/.449)
+ z+=.143*gauss(x/1.36,(y+2.41)/1.35)
+ z-=.161*gauss((x-.73)/.281,(alar+.214)/.127)
+ z-=.076*gauss((x-1.251)/.117,(y+4.136)/.37)
  }
  if(y<-4.51){
- z-=.082*gauss(x/.23,(y+5.23)/.55)
- const m=y-lipY(x),edge=smooth(2.16,.58,x)
- z+=.22*gauss((m-.143)/.144)*edge+.27*gauss((m+.21)/.21)*edge
- z-=.1*gauss(m/.057)*edge+.17*gauss(x/1.55,(y+6.96)/.31)
- z+=.33*gauss(x/2.17,(y+8.28)/.84)
+ z-=.092*gauss(x/.209,(y+5.257)/.5)
+ z+=.074*gauss((x-.291)/.212,(y+5.36)/.51)
+ const m=y-lipY(X),edge=smooth(2.07,.41,x)
+ z+=.237*gauss((m-.151)/.19)*edge+.318*gauss((m+.21)/.245)*edge
+ z-=.093*gauss(m/.061)*edge+.237*gauss(x/1.31,(y+7.01)/.251)
+ z-=.067*gauss((x-1.934)/.28,(y+6.317)/.24)
+ z+=.312*gauss(x/2.19,(y+8.052)/.879)
  }
  return z
 }
@@ -39,45 +47,48 @@ export function faceDepth(x,y){
 }
 function complexion(u,v,[X,y,z]){
  const x=abs(X),front=smooth(.1,4.7,z)
- let c=C(0xe9b690)
+ let c=C(0xf2bf96)
  if(z<0)return tint(c,.78)
  c.lerp(C(0xc37b60),.38*gauss((x-4.24)/2.3,(y+1.95)/1.64))
  c.lerp(C(0xba7058),.22*gauss(x/1.3,(y+4.11)/.72))
- c.lerp(C(0xc46b58),.48*smooth(.38,.03,abs(y-lipY(x)))*smooth(2.22,.72,x))
- c.lerp(C(0x9e5848),.56*gauss(x/1.35,(y+4.44)/.25))
- c.lerp(C(0x864c40),.77*gauss((x-3.23)/2.13,(y+.22)/1.08))
- c.lerp(C(0x553337),.65*gauss((x-3.3)/2.1,(y-.32)/.59))
- c.lerp(C(0xa56954),.44*gauss((x-1.22)/.47,(y+.48)/1.25))
+ c.lerp(C(0xc37e69),.65*smooth(.413,.079,abs(y-lipY(X)))*smooth(2.12,.89,x))
+ c.lerp(C(0x935949),.54*gauss(x/1.12,(y+4.46)/.223))
+ c.lerp(C(0x764334),.92*gauss((x-3.12)/2.19,(y+.221)/1.1))
+ c.lerp(C(0x3e2420),.81*gauss((x-3.23)/2.15,(y-.348)/.681))
+ c.lerp(C(0x6b453a),.65*gauss((x-1.22)/.47,(y+.48)/1.25))
  c.lerp(C(0xab6956),.27*gauss((x-2.02)/.78,(y+.96)/.58))
+ c.lerp(C(0x735447),.54*gauss(x/.98,(y+7.06)/.266))
+ c.lerp(C(0x65372b),.57*gauss((x-1.96)/.179,(y+6.32)/.108))
+ c.lerp(C(0x925335),.35*gauss((x-1.037)/.32,(y-1.026)/.53))
  c.multiplyScalar((1-.49*smooth(2.4,6.4,y)-.13*smooth(4.8,6.99,x))*(.76+.24*front))
  return c
 }
 function onFace(parent,s,rows,r,c,kind='skin',lift=.025){
  const pts=rows.map(([x,y,w=1])=>[s*x,y,faceDepth(x,y)+lift,w])
- return line(parent,pts,r,c,kind,{axis:[0,0,1],flat:.62,sides:7,steps:rows.length*5})
+ return line(parent,pts,r,c,kind,{axis:[0,0,1],flat:.62,sides:7,steps:rows.length*3})
 }
 function skull(head){
- grid(head,178,156,(u,v)=>{
- // Concentrate samples around the nose, chin, lips and eyes.
- let y=v<.70?mix(-9.55,2.85,v/.7):mix(2.85,12.55,(v-.7)/.3)
- const [w,f,b]=sections(y),a=u*tau,x=w*sin(a),k=cos(a)
+ const latitude=profile([[0,-9.64],[13,-8.39],[22,-7.02],[50,-5.51],[57,-4.79],[81,-3.53],[96,-1.32],[116,1.41],[140,12.55]])
+ const angle=profile([[0,0],[18,.278],[45,1.114],[55,1.623],[72,PI]])
+ grid(head,144,140,(u,v)=>{
+ // Concentrate samples at the nose, chin, lips and eyes.
+ const y=latitude(v*140)[0]
+ const [w,f,b]=sections(y),a=angle(144*min(u,1-u))[0]*(u>.5?-1:1),x=w*sin(a),k=cos(a)
  const mid=equator(y)[0]
  return [x,y,k>0?faceDepth(x,y):mid+(mid-b)*k]
  },complexion,'skin',true)
  for(const s of [-1,1]){
- onFace(head,s,[[.35,-4.43,.02],[.5,-4.32,.6],[.7,-4.26,1],[.91,-4.24,1],[1.07,-4.27,.38],[1.12,-4.32,.03]],.059,0x653932,'ink',.03)
- onFace(head,s,[[1.18,-4.31,.12],[1.33,-4.12,.7],[1.3,-3.95,.51],[1.19,-3.84,0]],.022,0xb07055)
- onFace(head,s,[[.68,1.79,0],[.91,1.05,.76],[1.11,.89,.43],[1.2,.68,0]],.035,0xb7735c)
- onFace(head,s,[[.7,1.88,0],[.65,1.46,.71],[.72,1.10,0]],.024,0xc78c6c)
+ onFace(head,s,[[.31,-4.48,.02],[.46,-4.358,.69],[.633,-4.283,1],[.812,-4.251,.81],[.961,-4.259,.53],[1.081,-4.328,.01]],.065,0x40251e,'ink',.043)
+ onFace(head,s,[[.991,-4.36,0],[1.189,-4.238,.66],[1.25,-4.044,.58],[1.179,-3.681,0]],.023,0x985b44)
+ onFace(head,s,[[.793,2.21,0],[.636,1.32,.47],[.68,.76,.82],[1.11,.241,0]],.032,0x996048)
  }
- const rows=Array.from({length:33},(_,i)=>{let x=(i/16-1)*2.05;return [x,lipY(x),.11+.89*pow(sin(PI*i/32),.37)]})
- onFace(head,1,rows,.057,0x562d29,'ink',.078)
- onFace(head,1,[[-1.24,-6.88,0],[-.48,-6.89,.85],[.43,-6.89,.85],[1.31,-6.88,0]],.034,0xb4785c)
- onFace(head,1,[[-.78,-6.42,0],[-.35,-6.43,.67],[.43,-6.42,.43],[.72,-6.41,0]],.029,0xf1b69a)
+ const rows=Array.from({length:37},(_,i)=>{const x=(i/18-1)*2.04;return [x,lipY(x),.13+.71*pow(sin(PI*i/36),.36)+.48*gauss((abs(x)-1.83)/.183)]})
+ onFace(head,1,rows,.05,0x39211b,'ink',.084)
+ onFace(head,1,[[-.89,-6.42,0],[-.45,-6.422,.59],[.13,-6.469,.47],[.46,-6.45,0]],.038,0xf7c4ab)
 }
 function ear(head,s){
- const g=group(head,s>0?'AuricleL':'AuricleR',s*6.85,-1.17,.06)
- g.rotation.y=s*.61;g.rotation.z=-s*.22
+ const g=group(head,s>0?'AuricleL':'AuricleR',s*6.96,-1.10,.045)
+ g.rotation.y=s*.54;g.rotation.z=-s*.275
  const shade=0xbb7057
  sph(g,[s*.31,0,0],[.96,2.38,.56],0xd99371,'skin')
  sph(g,[s*.27,-1.73,.12],[.66,.78,.54],0xe1a580,'skin')
@@ -89,70 +100,93 @@ function ear(head,s){
  sph(g,[s*-.04,-.54,.49],[.3,.45,.28],0xde9b74,'skin')
 }
 function eyelids(head,s){
- // Inner and outer canthus, sharp upper lid, visible lower waterline.
- const A=profile([[1.52,-.349,-.355],[1.93,-.069,-.423],[2.71,.121,-.5],[3.44,.146,-.496],[4.16,.168,-.344],[4.62,.22,-.116],[4.95,.207,.197]])
+ // The two lids meet at the inner and outer canthus. Sculpt the wet rims
+ // outwards from the socket, then trim each iris against this aperture.
+ const A=profile([[1.47,-.346,-.351],[1.96,-.003,-.396],[2.67,.207,-.509],[3.4,.245,-.523],[4.17,.263,-.371],[4.71,.277,-.087],[5.14,.239,.225]])
  const lid=(x,v)=>{let [a,b]=A(x);return mix(b,a,v)}
- const depth=(x,y)=>faceDepth(x,y)+.052+.38*max(0,1-sq((x-3.24)/1.74))*max(0,1-sq((y+.14)/1.04))
+ const depth=(x,y)=>faceDepth(x,y)+.065+.346*max(0,1-sq((x-3.31)/1.91))*max(0,1-sq((y+.092)/1.21))
  const g=group(head,s===1?'LidsL':'LidsR',0,-.28,0)
- grid(g,48,10,(u,v)=>{
- const x=mix(1.52,4.95,u),y=lid(x,v);return [s*x,y+.28,depth(x,y)]
- },(u,v)=>inter(0xf9eddb,0x886f6c,.76*pow(v,2.4)+.43*pow(abs(2*u-1),3.2)),'skin',false,s<0)
- const eyeball=group(g,s===1?'IrisL':'IrisR',0,0,0)
- // Track iris on the corneal surface. Visible circle clipped to the lid aperture.
- const nu=28,nv=14
- const iris=grid(eyeball,nu,nv,()=>[0,0,0],0x778189,'eye')
+ const at=(x,y,d=0)=>[s*x,y+.28,depth(x,y)+d]
+ grid(g,46,9,(u,v)=>{
+ const x=mix(1.47,5.14,u);return at(x,lid(x,v))
+ },(u,v)=>inter(0xe7dfd1,0x624943,.87*pow(v,1.57)+.65*pow(abs(2*u-1),2.84)),'eye',false,s<0)
+ const eyeball=group(g,s===1?'IrisL':'IrisR')
+ const nu=42,nv=22
+ const iris=grid(eyeball,nu,nv,()=>[0,0,0],0x778189,'eye',false,s<0)
  iris.userData.dynamic=true;iris.frustumCulled=false
  const seed=rng(511)
- const noise=Array.from({length:64},()=>seed())
+ const noise=Array.from({length:96},()=>seed())
+ const dark=C(0x171b22),silver=C(0xa4b4b7),rim=C(0x23242a),pupil=C(0x0e1015)
+ const glint=C(0xfff8e4),cool=C(0xdbf1ff),c=C(0)
+ let lastX=NaN,lastY=NaN
  const track=(dx=0,dy=0)=>{
- const cx=3.21+s*dx,cy=-.008+dy,r=.532
+ if(abs(lastX-dx)+abs(lastY-dy)<.0006)return
+ lastX=dx;lastY=dy
+ const cx=3.196+s*dx,cy=.013+dy,r=.578
  const {position,color}=iris.geometry.attributes
  for(let i=0;i<=nu;i++){
  let x=cx+r*(i/nu*2-1),h=sqrt(max(0,r*r-sq(x-cx))),[hi,lo]=A(x)
+ const low=clamp(cy-h,lo,hi),high=clamp(cy+h,lo,hi)
  for(let j=0;j<=nv;j++){
- const id=i+j*(nu+1),y=clamp(mix(cy-h,cy+h,j/nv),lo,hi)
- position.setXYZ(id,s*x,y+.28,depth(x,y)+.033)
+ const id=i+j*(nu+1),y=mix(low,high,j/nv)
  const X=x-cx,Y=y-cy,d=hypot(X,Y)/r,theta=(atan2(Y,X)+PI)/tau
- const q=noise[clamp(Math.floor(theta*64),0,63)]
- let c=inter(0x19202b,0x75838c,clamp(.35-Y*1.23)*(.54+.48*q))
- c.lerp(C(0x141319),smooth(.77,.98,d))
- c.lerp(C(0x06050b),smooth(.55,.397,d))
- c.multiplyScalar(1-.62*smooth(-.19,.26,y))
- c.lerp(C(0xfff7e3),.97*gauss((s*X+.216)/.091,(Y+.029)/.063))
- c.lerp(C(0xf0efed),.34*gauss((s*X-.19)/.064,(Y+.34)/.044))
+ position.setXYZ(id,s*x,y+.28,depth(x,y)+.027+.019*(1-d*d))
+ const q=noise[clamp(Math.floor(theta*96),0,95)]
+ c.copy(dark).lerp(silver,clamp(.381-Y*1.33)*(.55+.45*q)*(1-.2*gauss((d-.52)/.059)))
+ c.lerp(rim,smooth(.772,.955,d)).lerp(pupil,smooth(.496,.399,d))
+ c.multiplyScalar(1-.77*smooth(-.27,.223,y))
+ c.lerp(glint,.83*gauss((s*X+.214)/.085,(Y+.017)/.055))
+ c.lerp(cool,.54*gauss((s*X+.097)/.033,(Y-.012)/.029)+.25*gauss((s*X-.171)/.078,(Y+.386)/.031))
  color.setXYZ(id,c.r,c.g,c.b)
  }
  }
  position.needsUpdate=color.needsUpdate=true;iris.geometry.computeVertexNormals()
  }
- if(s===-1){const a=iris.geometry.index.array;for(let i=0;i<a.length;i+=3){let j=a[i];a[i]=a[i+1];a[i+1]=j}}
  track()
  for(let v of [0,1]){
- const pts=Array.from({length:26},(_,i)=>{
- const u=i/25,x=mix(1.52,4.95,u),y=lid(x,v)
- return [s*x,y+.28,depth(x,y)+.022,.23+.77*pow(sin(u*PI),.36)*(v?.55+u:.83-u*.36)]
+ const pts=Array.from({length:29},(_,i)=>{
+ const u=i/28,x=mix(1.47,5.14,u),y=lid(x,v)
+ return [...at(x,y,.043),.21+.78*pow(sin(u*PI),.35)*(v?.63+u*.98:.64+u*.47)]
  })
- line(g,pts,v?.088:.056,v?0x26191a:0x62392e,'ink',{sides:7,steps:44})
- // Rim of the lid returns to the recessed socket.
- grid(g,40,6,(u,t)=>{
- const x=mix(1.52,4.95,u),y=lid(x,v),Y=y+(v?1:-1)*t*.42*sin(PI*u)
- return [s*x,Y+.28,mix(depth(x,y)-.009,faceDepth(x,Y)-.022,t)+.044*sin(t*PI)]
- },(u,t)=>inter(v?0x673e34:0xcc8b72,v?0x9c6150:0xc98e73,t),'skin',false,(v===1)!==(s>0))
+ line(g,pts,v?.098:.064,v?0x201616:0x4d3024,'ink',{sides:7,steps:36})
+ grid(g,42,6,(u,t)=>{
+ const x=mix(1.47,5.14,u),y=lid(x,v),Y=y+(v?.385:-.308)*t*sin(PI*u)
+ return [s*x,Y+.28,mix(depth(x,y),faceDepth(x,Y)-.028,t)+.057*sin(t*PI)]
+ },(u,t)=>inter(v?0x513028:0xe0a789,v?0x986048:0xa86e52,t),'skin',false,(v===1)!==(s>0))
  }
- onFace(head,s,[[1.58,-.04,.01],[2.12,.31,.7],[2.82,.47,1],[3.57,.49,.86],[4.5,.46,.53],[5.13,.23,.02]],.049,0x673f36,'ink',.112)
- onFace(head,s,[[1.61,-.58,0],[2.36,-.82,.64],[3.37,-.92,.88],[4.36,-.62,.56],[4.99,-.06,.07]],.041,0x9c5e4d,'skin',.04)
- onFace(head,s,[[2.01,-1.07,.05],[2.57,-1.18,.54],[3.68,-1.18,.02]],.022,0xba7d62)
- onFace(head,s,[[4.34,.19,.69],[4.77,.23,.84],[5.29,.33,0]],.081,0x352021,'ink',.08)
- onFace(head,s,[[4.81,-.03,0],[5.01,.02,.81],[5.28,.09,.03]],.036,0x6a3f33,'ink')
- // Dense, swept eyebrows
- const brow=profile([[.96,.84,.002],[1.38,.61,.16],[2.26,.78,.2],[3.56,1.11,.16],[4.84,1.26,.101],[5.98,1.03,.005]])
- grid(head,48,5,(u,v)=>{
- const x=.96+5.02*u,[y,w]=brow(x),Y=y+(2*v-1)*w
- return [s*x,Y,faceDepth(x,Y)+.07+.062*sin(v*PI)]
- },(u,v)=>inter(0x21191a,0x4a3026,v*.66),'hair',false,s<0)
- for(let i=0;i<19;i++){
- const x=1.04+i*.23,[y,w]=brow(x)
- onFace(head,s,[[x-.09,y-.79*w,.06],[x,y+.11*w,.72],[x+.2,y+1.08*w,0]],.019,0x392621,'hair',.105)
+ // At full closure the cornea recedes behind this curved lid margin.
+ const closed=Array.from({length:27},(_,i)=>{
+ const u=i/26,x=mix(1.47,5.14,u),y=lid(x,0)+.031
+ return [s*x,y,faceDepth(x,y)+.048,.14+.86*pow(sin(PI*u),.52)]
+ })
+ line(head,closed,.067,0x34211d,'ink',{sides:6,steps:28})
+ // Eyelid creases, the outer corner and fine lower lashes.
+ const fold=Array.from({length:17},(_,i)=>{
+ const u=i/16,x=mix(1.56,5.27,u),y=lid(x,1)+.248*sin(PI*u)+.054
+ return [s*x,y,faceDepth(x,y)+.066+.048*sin(PI*u),sin(PI*u)]
+ })
+ line(head,fold,.043,0x482c25,'ink',{sides:5,steps:25})
+ onFace(head,s,[[1.44,-.635,0],[2.16,-.811,.7],[3.44,-.883,.74],[4.59,-.559,.69],[5.173,-.113,.02]],.038,0x894c37,'skin',.042)
+ onFace(head,s,[[1.71,-1.032,.01],[2.59,-1.096,.59],[3.85,-1.127,0]],.032,0xa56346)
+ onFace(head,s,[[4.223,.295,.64],[4.92,.286,1],[5.416,.372,0]],.093,0x261716,'ink',.097)
+ onFace(head,s,[[4.832,-.051,.73],[5.099,.013,.69],[5.314,.092,0]],.039,0x462922,'ink')
+ for(let j=0;j<16;j++){
+ const x=2.14+j*.171+seed()*.059,y=lid(x,0),d=.048+seed()*.084
+ line(g,[[...at(x,y,.043),1],[...at(x+.037,y-.058,.057),.73],[...at(x+.101,y-d,.062),.01]],.021,0x432723,'ink',{steps:3,sides:4})
+ }
+ // A dark swept brow with small stacked hairs at the roots and tapered tails.
+ const brow=profile([[.752,.852,.001],[1.114,.534,.174],[1.62,.574,.207],[2.46,.717,.174],[3.77,1.032,.145],[4.97,1.159,.104],[5.986,1.098,.003]])
+ const shift=x=>s*.029*sin(x*1.8)
+ grid(head,46,6,(u,v)=>{
+ const x=.752+5.234*u,[y,w]=brow(x),Y=y+(2*v-1)*w+shift(x)
+ return [s*x,Y,faceDepth(x,Y)+.076+.071*sin(v*PI)]
+ },(u,v)=>inter(0x251c19,0x4b3429,v*.71),'hair',false,s<0)
+ for(let i=0;i<32;i++){
+ const x=.91+4.63*pow(i/32,1.45),[y,w]=brow(x),h=shift(x)+y
+ const flip=smooth(.91,1.89,x),x2=x+mix(-.174,.47,flip)
+ const rows=[[x+.017,h-w*.831,.079],[x,h+.029,.91],[x2,h+w*1.11+.055+(.161+seed()*.129)*(1-flip),0]]
+ const pts=rows.map(([X,Y,W])=>[s*X,Y,faceDepth(X,Y)+.126,W])
+ line(head,pts,.038+seed()*.014,seed()>.58?0x261916:0x452d22,'hair',{axis:[0,0,1],flat:.53,sides:4,steps:5})
  }
  return {g,track}
 }

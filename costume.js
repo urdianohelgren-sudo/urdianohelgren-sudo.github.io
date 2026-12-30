@@ -66,18 +66,14 @@ export function chestWear(parent){
  }
  // Linen cravat. The layered knot overlaps the tucked ends.
  loft(g,[[-19.7,6.64,6.7,0,-.14],[-17.5,6.07,6.2,0,-.02],[-15.16,5.56,5.88,0,-.24],[-12.94,5.62,5.96,0,-.6],[-11.21,5.36,5.72,0,-.83],[-10.67,4.96,5.04,0,-.8]],(u,v)=>inter(0xa79075,0xfff9e4,.49+.33*sin(v*12+u*6)),'silk',{u:52,v:32,shape:(x,y,z,a,t)=>[x,y-.83*cos(a)+.24*sin(a),z+(.36*sin(t*11+a*2))*cos(a)]})
- for(const s of [-1,1]){
- const knot=group(g,'Stock_'+s)
- const cloth=(t,v)=>{
- let w=mix(2.24,5.23,smooth(0,.56,v))*(1-.29*v)
- let x=.12*s+s*w*(t+.52*v-.15),y=-15.81-13.03*v+2.76*t*v+.76*sin(t*PI)
- let z=mix(6.32,12.01,smooth(0,.69,v))+(.32*cos(t*PI*4+.75*sin(v*6))+.53*sin(t*PI))*sin(PI*(.09+v*.91))-.66*v*t
- return [x,y,z+.91*sin(PI*v)]
+ // Continuous gathered linen, with folds widening from the neckline.
+ function bib(u,v){
+ const a=2*u-1,f=sin(PI*v),w=3.11+3.63*smooth(0,.72,v)
+ const wave=cos(5.4*PI*u*2+.39*sin(v*5)+.55*a*v)
+ return [w*a+.23*sin(5*v),-12.41-15.02*v+.33*a+.24*wave*(1-v),5.18+7.14*smooth(-.1,.82,v)+1.46*sin(PI*min(1,v*2.1))+.67*f-.97*a*a-2.7*smooth(.65,.92,v)+(.37+.23*f)*wave]
  }
- grid(knot,20,22,cloth,(u,v)=>inter(0xb29d85,P.tie,.5+.46*cos(u*PI*4+.75*sin(v*6))),'silk',false,s>0)
- seam(knot,v=>cloth(.98,v),.058,0xdbceb0,'silk',21)
- line(knot,[[s*1.8,-15.33,6.27,.42],[s*4.4,-13.3,4.16,1],[s*5.69,-11.64,1.56,1.06],[s*5.66,-11.04,-1,.34]],1.13,0xe2d8c1,'silk',{axis:[0,0,1],flat:.47})
- }
- loft(g,[[-20.2,1.87,.72,.23,8.84],[-19.34,1.81,1.73,.25,8.65],[-16.12,3.05,1.97,-.08,7.49],[-14.83,3.31,1.56,-.29,6.44],[-14.37,2.29,.44,-.27,6.13]],(u,v)=>inter(0xc4b8a3,0xf8f0dd,.52+.45*sin(9*tau*u+v)),'silk',{u:58,shape:(x,y,z,a,t)=>[x,y,z+.243*sin(a*9+t*2)*sin(t*PI)]})
+ grid(g,64,32,bib,(u,v)=>inter(0xb4a492,0xfff7eb,.65+.32*cos(10.8*PI*u+.39*sin(v*5)+.55*(2*u-1)*v)),'silk',false,true)
+ for(const u of [0,1])seam(g,t=>bib(u,t),.105,0xe3d7c5,'silk',29)
  return g
 }
+

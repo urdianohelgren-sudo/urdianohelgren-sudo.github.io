@@ -17,14 +17,20 @@ export function make(){
  const reach=arms(chest)
  const hips=lowerBody(root);equipment(hips)
  batch(root)
+ let lastCover=NaN
  const pose=(yaw=0,pitch=0,k=0,blink=0,breath=0,wind=0)=>{
  chest.rotation.y=yaw*.12
  chest.position.y=-50+.19*breath
  drape.rotation.set(wind*.019,wind*.023,wind*.011)
  drape.position.set(-.16*wind,0,.29*wind)
- reach(k)
+ if(k!==lastCover){reach(k);lastCover=k}
  neck.rotation.order='YXZ';neck.rotation.set(pitch,yaw,-yaw*.065)
- for(const {track,g} of eyes){track(yaw*.68,-pitch*.52);g.scale.y=1-.96*max(blink,smooth(.735,.91,k))}
+ const close=max(blink,smooth(.735,.91,k))
+ for(const {track,g} of eyes){
+ track(yaw*.83,-pitch*.64)
+ g.scale.y=1-.962*close
+ g.position.z=-.61*smooth(.59,.974,close)
+ }
  }
  pose()
  return {root,head,eyes,chest,neck,pose}

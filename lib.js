@@ -1,7 +1,7 @@
 // Units in centimetres; the eyes face +Z, the spine runs along +Y.
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 export {T}
 export const {PI,sin,cos,sqrt,pow,abs,max,min,exp,atan2,hypot}=Math,tau=2*PI,clamp=(x,l=0,h=1)=>min(h,max(l,x)),mix=(a,b,t)=>a+(b-a)*t
 export const sq=x=>x*x,gauss=(x,y=0)=>exp(-x*x-y*y)
@@ -13,10 +13,12 @@ export function group(parent,name,x=0,y=0,z=0){
  const g=new T.Group();g.name=name;g.position.set(x,y,z);parent?.add(g);return g
 }
 const mats=new Map()
+// Physical repeat length in cm. Wrapped surfaces have one duplicate UV seam.
+export const repeatCm={skin:3.75,hair:8.26,silk:5.8,velvet:6.9,leather:6.3,matte:7.4}
 export function material(kind='matte'){
  if(typeof kind==='object')return kind
  if(mats.has(kind))return mats.get(kind)
- const [roughness,metalness]=({skin:[.64,0],eye:[.89,.0],silk:[.49,.04],hair:[.43,.035],steel:[.36,.56],brass:[.38,.43],leather:[.53,.05],velvet:[.95,0],matte:[.82,0],ink:[.96,0],glass:[.24,.18]})[kind]
+ const [roughness,metalness]=({skin:[.81,0],eye:[.57,.0],silk:[.85,0],hair:[.691,.123],steel:[.37,.67],brass:[.39,.61],leather:[.67,.045],velvet:[.98,0],matte:[.91,0],ink:[.96,0],glass:[.24,.18]})[kind]
  const m=new T.MeshStandardMaterial({vertexColors:true,roughness,metalness,side:T.DoubleSide})
  m.name=kind
  if(kind==='ink')m.roughness=1
@@ -32,7 +34,7 @@ export function mesh(parent,g,col,kind='matte',name=''){
  }
  g.setAttribute('color',new T.BufferAttribute(c,3))
  }
- g.deleteAttribute('uv')
+ if(!repeatCm[kind.name||kind])g.deleteAttribute('uv')
  const m=new T.Mesh(g,material(kind));m.name=name;m.castShadow=m.receiveShadow=true;parent.add(m);return m
 }
 export function sph(parent,center,scale,col,kind='matte',rot,segments=24){
@@ -43,17 +45,22 @@ export function sph(parent,center,scale,col,kind='matte',rot,segments=24){
  return mesh(parent,g,col,kind)
 }
 export function box(parent,center,dims,col,kind,rad=.08,rot,seg=2){
- const g=rad>0?new RoundedBoxGeometry(...dims,seg,rad):new T.BoxGeometry(...dims)
+ let g=rad>0?new RoundedBoxGeometry(...dims,seg,rad):new T.BoxGeometry(...dims)
+ if(rad>0){
+ if(!repeatCm[kind])g.deleteAttribute('uv')
+ g=mergeVertices(g,1e-5)
+ }
  if(rot)g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(...rot)))
  g.translate(...center)
  return mesh(parent,g,col,kind)
 }
 export function grid(parent,nu,nv,point,col,kind='matte',wrap=false,reverse=false){
- const len=wrap?nu:nu+1,total=(nv+1)*len
+ const period=repeatCm[kind],split=wrap&&period
+ const len=wrap&&!split?nu:nu+1,total=(nv+1)*len
  const xyz=new Float32Array(total*3),rgb=new Float32Array(total*3),idx=[]
  const color=typeof col==='function'?null:C(col)
  for(let j=0;j<=nv;j++)for(let i=0;i<len;i++){
- const u=i/nu,v=j/nv,o=j*len+i,p=point(u,v)
+ const u=split&&i===nu?0:i/nu,v=j/nv,o=j*len+i,p=point(u,v)
  xyz.set(p,o*3)
  ;(color||col(u,v,p)).toArray(rgb,o*3)
  if(j<nv&&i<nu){
@@ -65,6 +72,33 @@ export function grid(parent,nu,nv,point,col,kind='matte',wrap=false,reverse=fals
  g.setAttribute('position',new T.BufferAttribute(xyz,3))
  g.setAttribute('color',new T.BufferAttribute(rgb,3))
  g.setIndex(idx)
+ if(period){
+ // Average arclength parameterization keeps the weave even along folds.
+ const uv=new Float32Array(total*2),U=new Float32Array(len),W=new Float32Array(nv+1)
+ const dist=(a,b)=>sqrt(sq(xyz[a]-xyz[b])+sq(xyz[a+1]-xyz[b+1])+sq(xyz[a+2]-xyz[b+2]))
+ for(let j=0;j<=nv;j++)for(let i=0;i<len;i++){
+ const k=3*(i+j*len)
+ if(i)U[i]+=dist(k,k-3)/(nv+1)
+ if(j)W[j]+=dist(k,k-3*len)/len
+ }
+ for(let i=1;i<len;i++)U[i]+=U[i-1]
+ for(let j=1;j<=nv;j++)W[j]+=W[j-1]
+ for(let j=0;j<=nv;j++)for(let i=0;i<len;i++){
+ const k=(i+j*len)*2
+ uv[k]=U[i]/period
+ uv[k+1]=kind==='hair'?W[j]/max(W[nv],.01):W[j]/period
+ }
+ g.setAttribute('uv',new T.BufferAttribute(uv,2))
+ if(split){
+ g.computeVertexNormals()
+ const n=g.attributes.normal
+ for(let j=0;j<=nv;j++){
+ const a=j*len,b=a+nu
+ const x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),q=1/(sqrt(x*x+y*y+z*z)||1)
+ n.setXYZ(a,x*q,y*q,z*q);n.setXYZ(b,x*q,y*q,z*q)
+ }
+ }
+ }
  return mesh(parent,g,null,kind)
 }
 // Monotone cubic interpolation for non-uniform sculpture profiles.
